@@ -425,3 +425,7 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 /dist/
+/dist/
+/gitleaks-report.json
+/gitleaks-clean-report.json
+/gitleaks-*.json
