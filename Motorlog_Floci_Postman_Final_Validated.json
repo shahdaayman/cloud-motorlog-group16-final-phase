@@ -1,0 +1,3059 @@
+{
+  "info": {
+    "_postman_id": "c18c72c2-8b67-4ed7-b2f9-motorlogvalidated",
+    "name": "Motorlog — Floci API Gateway — Final Validated",
+    "description": "Source-validated standalone Motorlog collection. All variables are embedded. Populate only disposable local Floci credentials and tokens. Do not use Run Collection on the manual destructive folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const pad=n=>String(n).padStart(2,\"0\");",
+          "const format=d=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;",
+          "const today=new Date(),future=new Date(today);future.setUTCDate(future.getUTCDate()+30);",
+          "const past=new Date(today);past.setUTCFullYear(past.getUTCFullYear()-1);",
+          "if(!pm.collectionVariables.get(\"date\"))pm.collectionVariables.set(\"date\",format(today));",
+          "if(!pm.collectionVariables.get(\"dateFrom\"))pm.collectionVariables.set(\"dateFrom\",format(past));",
+          "if(!pm.collectionVariables.get(\"dateTo\"))pm.collectionVariables.set(\"dateTo\",format(today));",
+          "if(!pm.collectionVariables.get(\"reminderDueDate\"))pm.collectionVariables.set(\"reminderDueDate\",format(future));",
+          "if(!pm.collectionVariables.get(\"reminderRequestKey\"))pm.collectionVariables.set(\"reminderRequestKey\",`postman-${pm.variables.replaceIn(\"{{$guid}}\")}`);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "apiId",
+      "value": "07be393592",
+      "type": "string"
+    },
+    {
+      "key": "stage",
+      "value": "dev",
+      "type": "string"
+    },
+    {
+      "key": "baseUrl",
+      "value": "http://{{apiId}}.execute-api.localhost.localstack.cloud:4566/{{stage}}",
+      "type": "string"
+    },
+    {
+      "key": "frontendOrigin",
+      "value": "http://ea1pobq5gck8c5.cloudfront.localhost.localstack.cloud:4566",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherUserToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidJwt",
+      "value": "invalid.jwt.token",
+      "type": "string"
+    },
+    {
+      "key": "tamperedJwt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expiredJwt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "confirmationCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otpCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otpSession",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otpChallenge",
+      "value": "EMAIL_OTP",
+      "type": "string"
+    },
+    {
+      "key": "resetCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vehicleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foreignVehicleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "maintenanceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fuelId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expenseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reminderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vin",
+      "value": "1HGCM82633A004352",
+      "type": "string"
+    },
+    {
+      "key": "date",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dateFrom",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dateTo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reminderDueDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reminderRequestKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health and Connectivity",
+      "description": "Safe read-only connectivity checks.",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Vehicles Lambda health is OK\",()=>{pm.expect(json.status).to.eql(\"ok\");pm.expect(json.service).to.eql(\"vehicles\");pm.expect(json.runtime).to.eql(\"lambda\");});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "description": "Cognito signup, OTP, session, and recovery. Several requests send email; read each warning before execution.",
+      "item": [
+        {
+          "name": "POST /api/auth/register — sends confirmation email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "WARNING: Creates or resumes a Cognito registration and sends a confirmation email. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Confirmation is required\",()=>pm.expect(json.nextStep).to.eql(\"CONFIRM_SIGNUP\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/confirm",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{confirmationCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Confirmation message returned\",()=>pm.expect(json.message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/resend-confirmation — sends email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/resend-confirmation",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "WARNING: Sends a new Cognito confirmation code when the account is eligible. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Generic resend response returned\",()=>pm.expect(json.message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Login returns MFA challenge or access token\",()=>pm.expect(json.mfaRequired).to.be.a(\"boolean\"));",
+                  "if(json.session)pm.collectionVariables.set(\"otpSession\",json.session);",
+                  "if(json.challenge)pm.collectionVariables.set(\"otpChallenge\",json.challenge);",
+                  "if(json.accessToken)pm.collectionVariables.set(\"accessToken\",json.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/verify-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/verify-otp",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{otpCode}}\",\n  \"session\": \"{{otpSession}}\",\n  \"challenge\": \"{{otpChallenge}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"OTP was verified\",()=>{pm.expect(json.mfaVerified).to.eql(true);pm.expect(json.accessToken).to.be.a(\"string\");});",
+                  "pm.collectionVariables.set(\"accessToken\",json.accessToken);",
+                  "if(json.idToken)pm.collectionVariables.set(\"idToken\",json.idToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/forgot-password — sends email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/forgot-password",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "WARNING: Requests a Cognito password-reset email. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Reset response is generic\",()=>pm.expect(json.message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/reset-password",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "WARNING: Changes the disposable test account password. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{resetCode}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Password update acknowledged\",()=>pm.expect(json.message).to.eql(\"Password updated\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/session",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Server validated the access token\",()=>{pm.expect(json.authenticated).to.eql(true);pm.expect(json.email).to.be.a(\"string\");pm.expect(json.isAdmin).to.be.a(\"boolean\");pm.expect(json.groups).to.be.an(\"array\");pm.expect(json.expiresAt).to.be.a(\"number\");});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Vehicle and Maintenance",
+      "description": "Authenticated vehicle and maintenance operations. Deletions are in folder 8.",
+      "item": [
+        {
+          "name": "GET /api/vehicles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles?limit=40&search=",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Vehicle list shape\",()=>pm.expect(json.items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/vehicles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"Postman Corolla\",\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"year\": 2020,\n  \"vin\": \"{{vin}}\",\n  \"mileageKm\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Vehicle shape\",()=>{pm.expect(json.id).to.be.a(\"string\");pm.expect(json.ownerId).to.be.a(\"string\");pm.expect(json.mileageKm).to.be.a(\"number\");});",
+                  "if(json.id) pm.collectionVariables.set(\"vehicleId\",json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/vehicles/decode-vin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/decode-vin",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"{{vin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"VIN response contains decoded vehicle fields\",()=>{pm.expect(json.vin).to.eql(pm.collectionVariables.get(\"vin\"));pm.expect(json.make).to.be.a(\"string\");pm.expect(json.model).to.be.a(\"string\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/vehicles/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Requested vehicle returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"vehicleId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/vehicles/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"Postman Corolla Updated\",\n  \"mileageKm\": 50100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Vehicle update returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"vehicleId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/vehicles/{vehicleId}/maintenance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/maintenance?limit=40&from={{dateFrom}}&to={{dateTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Maintenance page shape\",()=>{pm.expect(json.items).to.be.an(\"array\");pm.expect(json).to.have.property(\"nextPage\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/vehicles/{vehicleId}/maintenance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/maintenance",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Oil Change\",\n  \"date\": \"{{date}}\",\n  \"mileageKm\": 50100,\n  \"cost\": 850,\n  \"notes\": \"Postman validation record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Maintenance record shape\",()=>{pm.expect(json.id).to.be.a(\"string\");pm.expect(json.vehicleId).to.eql(pm.collectionVariables.get(\"vehicleId\"));});",
+                  "if(json.id) pm.collectionVariables.set(\"maintenanceId\",json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/maintenance/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/maintenance/{{maintenanceId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cost\": 900,\n  \"notes\": \"Updated by Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Maintenance update returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"maintenanceId\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Fuel and Expenses",
+      "description": "Authenticated fuel, expense, economy, and cost operations. Deletions are in folder 8.",
+      "item": [
+        {
+          "name": "GET /api/vehicles/{vehicleId}/fuel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/fuel?limit=40&from={{dateFrom}}&to={{dateTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Fuel page shape\",()=>{pm.expect(json.items).to.be.an(\"array\");pm.expect(json).to.have.property(\"nextPage\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/vehicles/{vehicleId}/fuel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/fuel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{date}}\",\n  \"litres\": 30,\n  \"totalCost\": 1000,\n  \"odometerKm\": 50200,\n  \"fullTank\": true,\n  \"station\": \"Postman station\",\n  \"notes\": \"Postman validation record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Fuel record shape\",()=>{pm.expect(json.id).to.be.a(\"string\");pm.expect(json.litres).to.be.a(\"number\");});",
+                  "if(json.id) pm.collectionVariables.set(\"fuelId\",json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/fuel/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/fuel/{{fuelId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated fuel record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Fuel update returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"fuelId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/vehicles/{vehicleId}/expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/expenses?limit=40&category=Parking",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Expense page shape\",()=>{pm.expect(json.items).to.be.an(\"array\");pm.expect(json).to.have.property(\"nextPage\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/vehicles/{vehicleId}/expenses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/expenses",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{date}}\",\n  \"amount\": 120,\n  \"category\": \"Parking\",\n  \"notes\": \"Postman validation record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Expense record shape\",()=>{pm.expect(json.id).to.be.a(\"string\");pm.expect(json.amount).to.be.a(\"number\");});",
+                  "if(json.id) pm.collectionVariables.set(\"expenseId\",json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/expenses/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 130\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Expense update returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"expenseId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/vehicles/{vehicleId}/fuel-economy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/fuel-economy",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Fuel economy result is structured\",()=>pm.expect(json).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/vehicles/{vehicleId}/costs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/costs?from={{dateFrom}}&to={{dateTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Cost totals are numeric\",()=>{pm.expect(json.grandTotal).to.be.a(\"number\");pm.expect(json.fuelTotal).to.be.a(\"number\");});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Reminders and Analytics",
+      "description": "Read/update reminders and read analytics. Reminder creation and real email operations are in folder 8.",
+      "item": [
+        {
+          "name": "GET /api/reminders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reminders?status=all&limit=40",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Reminder list shape\",()=>pm.expect(json.items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/reminders/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Postman reminder\",\n  \"notes\": \"Updated without completing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Reminder update returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"reminderId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/reminders/{id}/test-email-status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}/test-email-status",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Manual email status is explicitly bounded\",()=>{pm.expect(json.status).to.be.a(\"string\");pm.expect(json.relayStatus).to.eql(\"NOT_VERIFIABLE\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/analytics/summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/analytics/summary",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Summary shape\",()=>{pm.expect(json.vehicles).to.be.a(\"number\");pm.expect(json.totalCost).to.be.a(\"number\");pm.expect(json.reminders).to.be.an(\"object\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/analytics/monthly",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/analytics/monthly?months=6",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Monthly analytics shape\",()=>pm.expect(json.items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/analytics/maintenance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/analytics/maintenance",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Maintenance analytics shape\",()=>{pm.expect(json.totalRecords).to.be.a(\"number\");pm.expect(json.byType).to.be.an(\"object\");});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Administration",
+      "description": "Read-only Admin-group endpoints. Mutations are in folder 8.",
+      "item": [
+        {
+          "name": "GET /api/admin/overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/overview",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Overview shape\",()=>{pm.expect(json.stats).to.be.an(\"object\");pm.expect(json.recentActions).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/users?limit=40&status=all&search=",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Admin user page shape\",()=>{pm.expect(json.items).to.be.an(\"array\");pm.expect(json).to.have.property(\"nextPage\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/users/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Requested user returned\",()=>pm.expect(json.id).to.eql(pm.collectionVariables.get(\"userId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/activity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/activity?limit=40&from={{dateFrom}}&to={{dateTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Activity shape\",()=>pm.expect(json.items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/audit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/audit?limit=40&from={{dateFrom}}&to={{dateTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Audit page shape\",()=>{pm.expect(json.items).to.be.an(\"array\");pm.expect(json).to.have.property(\"nextPage\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/notifications",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Notification metrics shape\",()=>{pm.expect(json.open).to.be.a(\"number\");pm.expect(json.note).to.be.a(\"string\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/health",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Admin health shape\",()=>{pm.expect(json.checkedAt).to.be.a(\"string\");pm.expect(json.services).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/admin/security",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/security",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Admin authorization confirmed\",()=>{pm.expect(json.role).to.eql(\"Admin\");pm.expect(json.authenticated).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Security Tests",
+      "description": "Controlled negative and CORS tests. User A/User B tests require separate disposable identities and records.",
+      "item": [
+        {
+          "name": "SEC-01 Missing authentication token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-02 Invalid fabricated JWT → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalidJwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-03 Tampered JWT signature → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tamperedJwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token=pm.collectionVariables.get(\"accessToken\")||\"\";",
+                  "const parts=token.split(\".\");",
+                  "if(parts.length===3&&parts[2]){const i=Math.floor(parts[2].length/2);parts[2]=parts[2].slice(0,i)+(parts[2][i]===\"A\"?\"B\":\"A\")+parts[2].slice(i+1);pm.collectionVariables.set(\"tamperedJwt\",parts.join(\".\"));}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-04 Controlled expired JWT → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expiredJwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Requires a controlled expired access token in expiredJwt. Never use a production token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-05 ID token is not an access token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{idToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-06 Ordinary user blocked from admin → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/overview",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403\", () => pm.expect([403]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-07 User B cannot read User A vehicle → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.expect([404]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-08 User A cannot read User B vehicle → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{foreignVehicleId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.expect([404]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-09 User B cannot modify User A fuel → 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/fuel/{{fuelId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"unauthorized edit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.expect([404]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-10 Invalid VIN → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/decode-vin",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-11 Negative fuel quantity → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/fuel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{date}}\",\n  \"litres\": -1,\n  \"totalCost\": 100,\n  \"odometerKm\": 50200,\n  \"fullTank\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-12 Client-supplied ownerId is rejected → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"Injected\",\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"year\": 2020,\n  \"mileageKm\": 1000,\n  \"ownerId\": \"other-user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-13 Invalid reminder status → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Hacked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-14 Unsupported admin role → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}/role",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"SuperAdmin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-15 Missing required vehicle fields → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-16 Missing Idempotency-Key → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/reminders",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Missing key\",\n  \"dueDate\": \"{{reminderDueDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-17 Missing token on session validation → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/session",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-18 Missing token on manual email → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}/test-email",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-19 Exact-origin CORS preflight permits Idempotency-Key",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontendOrigin}}",
+                "type": "text"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST",
+                "type": "text"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,content-type,idempotency-key",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/reminders",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-20 Invalid reminder list status → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reminders?status=invalid",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-21 Invalid pagination token → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/maintenance?page=not-base64-json",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SEC-22 Unknown expense field → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/expenses",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Controlled negative test. Populate only disposable test variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{date}}\",\n  \"amount\": 10,\n  \"category\": \"Parking\",\n  \"ownerId\": \"injected\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Destructive Tests — Manual Execution Only",
+      "description": "NEVER bulk-run this folder. It contains logout, deletes, permission changes, and requests that send real email.",
+      "item": [
+        {
+          "name": "MANUAL — POST /api/auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Invalidates the current Cognito access session. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DANGER — DELETE /api/auth/account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/account",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Permanently deletes the signed-in Cognito account and all owned records. Requires recent authentication. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"DELETE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Account deletion acknowledged\",()=>pm.expect(json.message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — DELETE /api/maintenance/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/maintenance/{{maintenanceId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Deletes the selected maintenance record. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — DELETE /api/fuel/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/fuel/{{fuelId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Deletes the selected fuel record. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — DELETE /api/expenses/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Deletes the selected expense record. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — POST /api/vehicles/{vehicleId}/reminders — sends confirmation email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{reminderRequestKey}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/reminders",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Creates a reminder and queues a real confirmation email to the verified owner. Reusing reminderRequestKey safely retries the same creation. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman due reminder\",\n  \"dueDate\": \"{{reminderDueDate}}\",\n  \"dueMileageKm\": 55000,\n  \"notes\": \"Manual Postman validation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201, 202\", () => pm.expect([201, 202]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Reminder response shape\",()=>{pm.expect(json.id).to.be.a(\"string\");pm.expect(json.confirmationQueued).to.be.a(\"boolean\");pm.expect(json.confirmationEmailStatus).to.be.a(\"string\");});",
+                  "if(json.id) pm.collectionVariables.set(\"reminderId\",json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — POST /api/reminders/{id}/test-email — sends real email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}/test-email",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Queues a real email for an open reminder that is currently due; subject to a 15-minute cooldown. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 202\", () => pm.expect([202]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"Manual email was queued\",()=>{pm.expect(json.status).to.eql(\"QUEUED\");pm.expect(json.relayStatus).to.eql(\"NOT_VERIFIABLE\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — DELETE /api/reminders/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reminders/{{reminderId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Deletes the selected reminder. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DANGER — PATCH /api/admin/users/{id}/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}/status",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Disables a Cognito user and changes application access. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Disabled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"User status changed\",()=>pm.expect(json.status).to.eql(\"Disabled\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DANGER — PATCH /api/admin/users/{id}/role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}/role",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Changes Cognito Admin group membership. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"User role changed\",()=>pm.expect(json.role).to.eql(\"User\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DANGER — DELETE /api/admin/users/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Permanently deletes another Cognito user and all owned records. Run manually against disposable local Floci data only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"DELETE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Response Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")||\"\").to.include(\"application/json\"));",
+                  "const json=pm.response.json();",
+                  "pm.test(\"User deletion acknowledged\",()=>pm.expect(json.message).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MANUAL — DELETE /api/vehicles/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "WARNING: Deletes the vehicle only after all child maintenance, fuel, expense, and reminder records are removed. Run manually against disposable local Floci data only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 204\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
